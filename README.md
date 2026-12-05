@@ -60,6 +60,18 @@ All of these images were made by Claude with Perchance: Claude wrote the prompts
 
 <img src="docs/gallery/perchance/10-forest-droplet.jpg" width="32%" alt="A forest reflected in a dewdrop">
 
+<img src="docs/gallery/perchance/20-dragon-knight.jpg" width="32%" alt="A dragon in a lightning storm above a knight on horseback and wolves">
+
+<img src="docs/gallery/perchance/21-sky-fleet.jpg" width="32%" alt="A fleet of winged sailing ships among the clouds">
+
+<img src="docs/gallery/perchance/22-rainy-food-cart.jpg" width="32%" alt="A lantern-lit food cart in a rainy night alley">
+
+<img src="docs/gallery/perchance/23-balloon-dawn.jpg" width="32%" alt="A hot air balloon over farmland at dawn">
+
+<img src="docs/gallery/perchance/24-potion-market.jpg" width="32%" alt="A fantasy market street of glowing potions with an airship overhead">
+
+<img src="docs/gallery/perchance/25-tiny-robot.jpg" width="32%" alt="A small boxy robot on a workbench by a window">
+
 </p>
 
 Galleries for each engine, drawn from the same prompts so you can compare them:
