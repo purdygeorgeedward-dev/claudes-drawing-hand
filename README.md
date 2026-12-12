@@ -1,7 +1,4 @@
 <p align="center"><img src="logos/claudes-drawing-hand-logo.webp" alt="Claude's Drawing Hand logo: a hand drawing a hand"></p>
-
-# Claude's Drawing Hand
-
 A browser extension that gives claude.ai inline image generation. Claude writes a tag like
 `[[image: a red fox in the snow | portrait]]` and the extension renders it right in the chat
 using [Perchance](https://perchance.org)'s free text-to-image plugin. Since v0.4.0 it can also draw with
