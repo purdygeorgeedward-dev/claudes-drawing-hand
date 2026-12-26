@@ -1,0 +1,29 @@
+:root { color-scheme: light dark; --bg: #faf7f2; --card: #fff; --ink: #26211c; --soft: #6b6259; --line: #e2dad0; --accent: #b4482a; --on-accent: #fff; --code: #f3ede4; --warn: #fff3d6; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #1c1917; --card: #282420; --ink: #f2ece4; --soft: #b3a89c; --line: #443d36; --accent: #f08a68; --on-accent: #2a120a; --code: #1c1917; --warn: #40341a; }
+}
+* { box-sizing: border-box; }
+body { margin: 0 auto; max-width: 560px; padding: 16px; background: var(--bg); color: var(--ink); font: 17px/1.5 system-ui, sans-serif; }
+header { display: flex; gap: 10px; align-items: center; margin-bottom: 20px; }
+#version { color: var(--soft); font-size: 14px; }
+h1 { font-size: 25px; line-height: 1.25; margin: 0 0 10px; text-wrap: balance; }
+h1:focus { outline: none; }
+p { margin: 0 0 14px; }
+a { color: var(--accent); }
+.soft { color: var(--soft); font-size: 15px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px; }
+.btn { display: block; width: 100%; min-height: 52px; padding: 13px 16px; margin: 0 0 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--ink); font: inherit; font-weight: 600; text-align: center; text-decoration: none; cursor: pointer; }
+.btn small { display: block; font-weight: 400; color: var(--soft); }
+.btn.main { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.btn:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.choices { margin-top: 18px; }
+.steps { color: var(--soft); font-size: 14px; margin-bottom: 6px; }
+.bar { height: 5px; border-radius: 3px; background: var(--line); margin-bottom: 18px; overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--accent); }
+.copy { margin: 0 0 14px; }
+.copy pre { margin: 0 0 8px; padding: 12px; max-height: 190px; overflow: auto; background: var(--code); border: 1px solid var(--line); border-radius: 10px; font: 14px/1.45 ui-monospace, monospace; white-space: pre-wrap; overflow-wrap: anywhere; user-select: all; }
+.note { background: var(--warn); border-radius: 10px; padding: 11px 13px; font-size: 15px; }
+.shot { display: block; width: 100%; max-width: 260px; margin: 0 auto 14px; border: 1px solid var(--line); border-radius: 10px; }
+.nav { display: flex; gap: 10px; margin-top: 16px; }
+.nav .btn { margin: 0; }
+footer { margin: 28px 0 12px; text-align: center; font-size: 14px; }
