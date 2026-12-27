@@ -1,0 +1,86 @@
+<!doctype html>
+<meta charset="utf-8">
+<style>
+  body { margin: 0; font: 14px system-ui, sans-serif; color: #888; background: transparent; }
+  #prompt { padding: 6px 0; }
+  img, iframe { display: block; width: 100%; border: 0; border-radius: 8px; }
+  iframe { height: 420px; }
+  button { font: inherit; padding: 8px 12px; margin: 6px 6px 6px 0; }
+  #log { font: 12px monospace; white-space: pre-wrap; padding: 4px 0; }
+</style>
+<div id="prompt">Waiting for a prompt...</div>
+<div id="art"></div>
+<button id="pol">Draw with Pollinations</button><button id="per">Try Perchance</button>
+<div id="log"></div>
+<script>
+(function () {
+  var job = null, frame = null, acked = false, timer = null, nextId = 1;
+  var $ = function (id) { return document.getElementById(id); };
+  function log(t) { $("log").textContent += t + "\n"; size(); }
+  function host(msg) { msg.jsonrpc = "2.0"; window.parent.postMessage(msg, "*"); }
+  function size() {
+    host({ method: "ui/notifications/size-changed", params: { width: document.body.scrollWidth, height: document.documentElement.scrollHeight } });
+  }
+  function dims() {
+    var p = String((job && job.resolution) || "512x512").split("x");
+    return { w: Number(p[0]) || 512, h: Number(p[1]) || 512 };
+  }
+  function pollinations() {
+    if (!job) return;
+    clearInterval(timer);
+    var d = dims(), img = new Image();
+    img.alt = job.prompt;
+    img.onload = function () { log("Pollinations: picture loaded"); };
+    img.onerror = function () { log("Pollinations: picture blocked or the site refused"); };
+    img.src = "https://image.pollinations.ai/prompt/" + encodeURIComponent(job.prompt) +
+      "?width=" + d.w + "&height=" + d.h + "&seed=" + job.seed;
+    $("art").replaceChildren(img);
+    log("Pollinations: drawing...");
+  }
+  // Same method as the extension: load the generator, post the prompt to every nested frame.
+  function perchance() {
+    if (!job) return;
+    clearInterval(timer);
+    acked = false;
+    frame = document.createElement("iframe");
+    frame.src = "https://perchance.org/" + encodeURIComponent(job.generator);
+    $("art").replaceChildren(frame);
+    log("Perchance: loading " + job.generator + "...");
+    var started = Date.now();
+    function postAll(win, depth) {
+      try { win.postMessage({ type: "claude-perchance:render", id: job.id, prompt: job.prompt, resolution: job.resolution, negative: "" }, "*"); } catch (e) {}
+      if (depth > 3) return;
+      try { for (var i = 0; i < win.frames.length; i++) postAll(win.frames[i], depth + 1); } catch (e) {}
+    }
+    timer = setInterval(function () {
+      if (acked) return clearInterval(timer);
+      if (Date.now() - started > 45000) { clearInterval(timer); log("Perchance: no answer. It was probably refused inside a frame."); return; }
+      postAll(frame.contentWindow, 0);
+    }, 700);
+  }
+  window.addEventListener("message", function (e) {
+    var m = e.data;
+    if (!m || typeof m !== "object") return;
+    if (job && m.type === "claude-perchance:ack" && m.id === job.id) { acked = true; log("Perchance: generator answered"); return; }
+    if (e.source !== window.parent || m.jsonrpc !== "2.0") return;
+    if (m.id === 1 && m.result) {
+      var csp = ((m.result.hostCapabilities || {}).sandbox || {}).csp || {};
+      var ctx = m.result.hostContext || {};
+      log("App: " + (ctx.platform || "unknown") + "; outside frames allowed: " + ((csp.frameDomains || []).join(", ") || "none reported"));
+      host({ method: "ui/notifications/initialized", params: {} });
+    } else if (m.method === "ui/notifications/tool-input") {
+      var a = (m.params || {}).arguments || {};
+      job = { id: "c" + Date.now(), prompt: String(a.prompt || ""), resolution: a.resolution || "512x512",
+              generator: String(a.generator || "claude-perchance").replace(/[^\w-]/g, ""), seed: Math.floor(Math.random() * 1e9) };
+      $("prompt").textContent = job.prompt;
+      pollinations();
+    } else if (m.method && m.id !== undefined) {
+      host({ id: m.id, result: {} });
+    }
+  });
+  $("pol").onclick = pollinations;
+  $("per").onclick = perchance;
+  host({ id: nextId++, method: "ui/initialize", params: { protocolVersion: "2026-01-26", clientInfo: { name: "drawing-hand", version: "0.1.0" }, appCapabilities: {}, capabilities: {} } });
+  new ResizeObserver(size).observe(document.body);
+})();
+</script>

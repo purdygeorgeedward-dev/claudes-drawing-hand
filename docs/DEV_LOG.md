@@ -132,3 +132,9 @@ service, starting with AI Horde. Both APIs were re-checked against their docs be
 keyed use to gen.pollinations.ai and its keyless tier is now tightly limited, so the adapter uses each address for
 what it still does. Perchance stays the default and the last stop of every fallback chain, because it is drawn in a
 frame on the chat page rather than through an API, and it ignores reference pictures.
+
+## Test connector for the Claude app (Dec 27, 2026 06:05 MST)
+
+`connector/` is a small PHP connector with an in-chat view, to find out whether pictures show in the Claude app.
+Tested against a stand-in host only: the view starts and a Pollinations picture loads. Not yet tested inside
+Claude, and Perchance framing is untested (it may refuse).
