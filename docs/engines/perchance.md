@@ -43,6 +43,12 @@ All made by Claude with Perchance, inside the chat. Images live in [`docs/galler
 <img src="../gallery/perchance/19-mech-pilot.jpg" width="32%" alt="A silver-haired pilot in armour beside a black and gold fighter">
 <img src="../gallery/perchance/08-island-village.jpg" width="32%" alt="A tiny isometric island village with waterfalls">
 <img src="../gallery/perchance/10-forest-droplet.jpg" width="32%" alt="A forest reflected in a dewdrop">
+<img src="../gallery/perchance/20-dragon-knight.jpg" width="32%" alt="A dragon in a lightning storm above a knight on horseback and wolves">
+<img src="../gallery/perchance/21-sky-fleet.jpg" width="32%" alt="A fleet of winged sailing ships among the clouds">
+<img src="../gallery/perchance/22-rainy-food-cart.jpg" width="32%" alt="A lantern-lit food cart in a rainy night alley">
+<img src="../gallery/perchance/23-balloon-dawn.jpg" width="32%" alt="A hot air balloon over farmland at dawn">
+<img src="../gallery/perchance/24-potion-market.jpg" width="32%" alt="A fantasy market street of glowing potions with an airship overhead">
+<img src="../gallery/perchance/25-tiny-robot.jpg" width="32%" alt="A small boxy robot on a workbench by a window">
 </p>
 
 To compare engines on the same prompts, see [the comparison set](comparison-prompts.md).
