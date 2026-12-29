@@ -24,4 +24,18 @@ limited, and a key unlocks the full service, paid with Pollinations' credit ("Po
 Images live in [`docs/gallery/pollinations/`](../gallery/pollinations/). Made from [the comparison set](comparison-prompts.md)
 so they can be compared with the other engines.
 
-_No images yet._
+<p>
+<img src="../gallery/pollinations/01-red-dragon.jpg" width="49%" alt="A red dragon rising out of a lava-streaked volcanic mountain at dusk">
+<img src="../gallery/pollinations/02-elf-archer.jpg" width="32%" alt="A silver-haired elf crouching by a mossy tree, face blurred">
+<img src="../gallery/pollinations/03-space-hero.jpg" width="32%" alt="An anime superhero in a black and white suit floating in space before a ringed planet, cyan energy streaks around him">
+</p>
+
+1. **Red dragon** (no key, 768x512, with the Pollinations logo; 2026-11-22). The dragon came out fused into the
+   mountain.
+   `[[image: A massive ancient red dragon perched on a jagged volcanic peak, wings spread wide, crimson scales glinting, horns curved, fire glowing in its jaws, lava rivers in the valley below. Detailed high-fantasy digital painting, dramatic firelight. | landscape | no: text, blurry, cartoon]]`
+2. **Elf archer** (no key, 512x768, 2026-11-22, Quetta). The same anime elf prompt that Perchance drew in the
+   Perchance gallery, with `engine: pollinations`. It came out semi-photoreal instead of anime, and the face melted
+   away. An honest example of the keyless tier.
+3. **Space hero** (512x768, 2026-11-22). A centered, full-body anime superhero in a black and white suit,
+   a ringed planet behind him and cyan energy streaks. Asked for with `engine: pollinations`, but it has no
+   Pollinations logo, so it may have fallen back to Perchance. Engine to be confirmed.

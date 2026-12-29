@@ -95,7 +95,13 @@
     card.cpFullBtn.title = "";
     // v0.3.0: cache once every image of the tag has arrived.
     const want = Math.max(1, card.cpSpec.count || 1);
-    if (card.cpImages.filter(Boolean).length >= want) cachePut(card.cpSpec, card.cpImages.slice(0, want));
+    if (card.cpImages.filter(Boolean).length >= want) {
+      cachePut(card.cpSpec, card.cpImages.slice(0, want));
+      // v0.5.1: show the finished images ourselves instead of relying on Perchance's frame, which stayed
+      // blank in Firefox Nightly (George, 2026-11-22) although the image had arrived and Full size showed it.
+      const media = card.querySelector(".cp-media");
+      if (media && media.querySelector("iframe.cp-frame")) setTimeout(() => showCached(card, media, card.cpImages.slice(0, want)), 300);
+    }
   });
 
   function openViewer(images, start, prompt) {
@@ -327,7 +333,11 @@
           if (!live()) return;
           if (Date.now() - started > 15 * 60000) throw new Error(NAME + ": still waiting after 15 minutes");
           const c = await askPatiently({ command: "get_image", engine, job: r.job });
-          if (c.done) { images = images.concat(c.images || []); break; }
+          if (c.done) {
+            images = images.concat(c.images || []);
+            if (c.models && c.models.length) notes = notes.concat("Model: " + c.models.join(", ") + "."); // v0.5.1
+            break;
+          }
           say(`${NAME}: ${c.queue ? `place ${c.queue} in line, ` : ""}about ${Math.max(1, Math.round(c.wait || 0))} s…`);
           await sleep(4000);
         }
