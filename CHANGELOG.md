@@ -2,6 +2,17 @@
 
 Dated notes of every push (Mountain Time).
 
+## 2026-12-29 — v0.6.0 published
+
+- Pushed Tue Dec 29, 2026, ~6:05 AM MT, to `main`, at George's request ("Build and post the updated options.").
+- `packages/claude-drawing-hand.zip` and `.xpi` rebuilt as v0.6.0 with `build.sh`. The installer page and download
+  links give the new version. Remove the old extension and install again.
+- `packages/claude-drawing-hand.crx` (Edge Canary) **not** rebuilt: its signing key is not in the repo.
+- Includes v0.5.1 (pull request #2): better AI Horde defaults, finished Perchance images shown by the extension
+  itself, `engine: AI Horde`.
+- Tested: `node test/*.test.js`; page, background and settings scripts in a simulated page (jsdom) with stand-in
+  services. **Not tested:** any real key or service, or a real browser.
+
 ## 2026-12-29 — v0.6.0: paid image services
 
 - Pushed Tue Dec 29, 2026 (Mountain Time) to branch `claude/project-thread-bub7wc`. Not merged; packages in

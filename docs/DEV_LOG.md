@@ -140,3 +140,6 @@ requests to other LLMs, and then for the best and most popular ways to make imag
 Grok, FLUX, Ideogram and OpenRouter, all through their official APIs with the user's own key. Services whose only
 route is driving a web page against their terms were left out. Paid cards wait for a tap so that a tag cannot spend
 money unasked. Nothing was run with a real key. Details: [engines/paid.md](engines/paid.md).
+
+v0.6.0 was published to `main` the same morning (Dec 29, ~6:05 AM MT) with rebuilt .zip and .xpi; the .crx was left
+as it was for lack of its signing key. First real keys and browser use are still to come.
