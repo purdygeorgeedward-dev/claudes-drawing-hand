@@ -1,6 +1,6 @@
 # Engines
 
-Claude's Drawing Hand can draw with three image engines. Claude writes the same `[[image: …]]` tag for all of
+Claude's Drawing Hand can draw with three free image engines (below) and six [paid services](paid.md) that use your own API key. Claude writes the same `[[image: …]]` tag for all of
 them. The engine is picked by your settings, or by `engine: …` inside a tag.
 
 | | [Perchance](perchance.md) | [AI Horde](ai-horde.md) | [Pollinations](pollinations.md) |
@@ -63,5 +63,6 @@ Every engine is an adapter in [`src/engines.js`](../../src/engines.js) with the 
 | `capabilities` | What the engine can do with the current settings (for example, whether it can edit). |
 
 Adding an engine means adding one adapter object to `ADAPTERS`, a name to `ENGINE_NAMES` in `content.js`,
-its site to `host_permissions` in `manifest.json`, and a doc page here. Perchance is drawn in a frame on the chat
+its site to `host_permissions` in `manifest.json`, and a doc page here. A paid service is one `paidAdapter(…)` call,
+its key name in `background.js` and `options.js`, and its name in `PAID` in `content.js`. Perchance is drawn in a frame on the chat
 page rather than through an API, so it has no adapter and is always the last step of a fallback.

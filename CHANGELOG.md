@@ -2,6 +2,18 @@
 
 Dated notes of every push (Mountain Time).
 
+## 2026-12-29 — v0.6.0: paid image services
+
+- Pushed Tue Dec 29, 2026 (Mountain Time) to branch `claude/project-thread-bub7wc`. Not merged; packages in
+  `packages/` **not rebuilt**, so the installer and download links still give the earlier version.
+- The branch starts from `main` plus the open v0.5.1 changes (pull request #2).
+- New engines, each with your own API key: `openai`, `gemini`, `grok`, `flux`, `ideogram`, `openrouter`.
+  See [docs/engines/paid.md](docs/engines/paid.md) for prices, what was left out and why.
+- Paid cards wait for a tap (setting, on by default). Keys are kept in local storage, never synced.
+- A paid run that stops part way keeps the pictures already drawn.
+- Tested: `node test/*.test.js` with stand-in answers, and the page and background scripts together in a simulated
+  page (jsdom) with stand-in services. **Not tested:** any real key or service, a real browser, the settings screen.
+
 ## 2026-11-22 — v0.5.1 extension: better AI Horde pictures
 
 - Pushed Sun Nov 22, 2026, evening MT. Reinstall the extension (zip / xpi).

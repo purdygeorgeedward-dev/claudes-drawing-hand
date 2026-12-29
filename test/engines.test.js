@@ -45,7 +45,7 @@ const spec = { prompt: "a red fox", resolution: "512x768", negative: "blurry", c
   const body = JSON.parse(calls[0].opt.body);
   assert.strictEqual(calls[0].url, "https://aihorde.net/api/v2/generate/async");
   assert.strictEqual(calls[0].opt.headers.apikey, "0000000000");
-  assert.ok(/^claude-drawing-hand:0\.5\.1:/.test(calls[0].opt.headers["Client-Agent"]));
+  assert.ok(/^claude-drawing-hand:0\.6\.0:/.test(calls[0].opt.headers["Client-Agent"]));
   assert.strictEqual(body.prompt, "a red fox ### blurry");
   // Deliberate is SD 1.5: long side 768
   assert.deepStrictEqual([body.params.width, body.params.height, body.params.n, body.params.seed], [512, 768, 2, "5"]);
@@ -82,5 +82,89 @@ const spec = { prompt: "a red fox", resolution: "512x768", negative: "blurry", c
   assert.strictEqual(calls[0].url, "https://aihorde.net/api/v2/status/models?type=image");
   assert.deepStrictEqual(r.models.map((m) => m.name), ["B", "A"]);
   await assert.rejects(E.run({ command: "generate_image", engine: "nope" }), /Unknown engine/);
+  // v0.6.0: paid services (the keys here are made-up stand-ins)
+  const sq = { prompt: "a red fox", resolution: "512x768", negative: "blurry", seed: 5 };
+  const keys = { openaiKey: "k-o", geminiKey: "k-g", grokKey: "k-x", fluxKey: "k-f", ideogramKey: "k-i", openrouterKey: "k-r", negative: "blurry" };
+  const gen = (engine, extra = {}, settings = keys) => E.run({ command: "generate_image", engine, spec: sq, index: 1, settings, ...extra });
+  const sent = () => JSON.parse(calls[0].opt.body);
+  const sse = (...events) => { const t = events.map((e) => "data: " + JSON.stringify(e)).join("\n\n") + "\n\ndata: [DONE]\n";
+    return { ...reply(200, {}, { "content-type": "text/event-stream" }), text: async () => t }; };
+
+  for (const id of Object.keys(E.PAID_NAMES)) await assert.rejects(gen(id, {}, {}), /add your API key/);
+
+  calls = []; route = () => sse({ type: "image_generation.completed", b64_json: "/9j/AA" });
+  r = await gen("openai");
+  assert.deepStrictEqual(r.images, ["data:image/jpeg;base64,/9j/AA"]);
+  assert.strictEqual(calls[0].url, "https://api.openai.com/v1/images/generations");
+  assert.strictEqual(calls[0].opt.headers.Authorization, "Bearer k-o");
+  assert.deepStrictEqual([sent().model, sent().size, sent().stream], ["gpt-image-2.6-flare", "832x1248", true]);
+  assert.strictEqual(sent().prompt, "a red fox"); // the default "no:" list is left out
+  calls = []; route = () => sse({ type: "image_edit.completed", b64_json: "iVBORx" });
+  r = await E.run({ command: "edit_image", engine: "openai", spec: { ...sq, negative: "hats" }, settings: keys, source: "https://x.test/a.png" });
+  assert.deepStrictEqual(r.images, ["data:image/png;base64,iVBORx"]);
+  assert.deepStrictEqual(sent().images, [{ image_url: "https://x.test/a.png" }]);
+  assert.strictEqual(sent().prompt, "a red fox. Avoid: hats.");
+  route = () => reply(429, { error: { code: "insufficient_quota", message: "quota" } });
+  await assert.rejects(gen("openai"), (e) => /out of credit/.test(e.message) && !e.retryAfter);
+  route = () => reply(429, {}, { "retry-after": "7" });
+  await assert.rejects(gen("openai"), (e) => e.retryAfter === 7);
+  route = () => reply(401, { error: { message: "bad key" } });
+  await assert.rejects(gen("openai"), /key was refused/);
+
+  calls = []; route = () => reply(200, { steps: [{ type: "model_output", content: [{ type: "image", data: "/9j/BB" }] }] });
+  r = await gen("gemini");
+  assert.deepStrictEqual(r.images, ["data:image/jpeg;base64,/9j/BB"]);
+  assert.strictEqual(calls[0].opt.headers["x-goog-api-key"], "k-g");
+  assert.deepStrictEqual([sent().model, sent().response_format.aspect_ratio, sent().response_format.image_size], ["gemini-nano-banana-2.1", "2:3", "1K"]);
+  assert.deepStrictEqual(await E.run({ command: "capabilities", engine: "gemini", settings: keys }), { edit: false });
+
+  calls = []; route = () => reply(200, { data: [{ b64_json: "/9j/CC" }] });
+  await gen("grok");
+  assert.strictEqual(calls[0].url, "https://api.grok.com/v1/images/generations");
+  assert.deepStrictEqual([sent().model, sent().aspect_ratio, sent().response_format], ["grok-imagine-image-2.0", "2:3", "b64_json"]);
+  calls = [];
+  await E.run({ command: "edit_image", engine: "grok", spec: sq, settings: keys, source: "https://x.test/a.png" });
+  assert.deepStrictEqual(sent().image, { url: "https://x.test/a.png", type: "image_url" });
+
+  calls = []; route = () => reply(200, { id: "1", polling_url: "https://api.eu.bfl.ai/v1/get_result?id=1" });
+  r = await gen("flux", {}, { ...keys, fluxModel: "fast" });
+  assert.deepStrictEqual(r, { job: "https://api.eu.bfl.ai/v1/get_result?id=1" });
+  assert.deepStrictEqual([sent().mode, sent().width, sent().height], ["fast", 832, 1248]);
+  calls = []; route = (u) => u.includes("get_result") ? reply(200, { status: "Ready", result: { sample: "https://delivery-eu1.bfl.ai/a.jpg" } })
+    : reply(200, new Uint8Array([9]), { "content-type": "image/jpeg" });
+  r = await E.run({ command: "get_image", engine: "flux", job: "https://api.eu.bfl.ai/v1/get_result?id=1", settings: keys });
+  assert.ok(r.done && r.images[0].startsWith("data:image/jpeg;base64,"));
+  assert.strictEqual(calls[1].opt.headers, undefined); // the key is not sent with the download
+  route = () => reply(200, { status: "Pending" });
+  assert.deepStrictEqual(await E.run({ command: "get_image", engine: "flux", job: "https://api.bfl.ai/x", settings: keys }), { done: false });
+  route = () => reply(200, { status: "Content Moderated" });
+  await assert.rejects(E.run({ command: "get_image", engine: "flux", job: "https://api.bfl.ai/x", settings: keys }), /Content Moderated/);
+  calls = [];
+  await assert.rejects(E.run({ command: "get_image", engine: "flux", job: "https://bfl.ai.evil.test/x", settings: keys }), /unexpected job address/);
+  assert.strictEqual(calls.length, 0);
+
+  calls = []; route = () => reply(200, { generation_id: "g1" });
+  assert.deepStrictEqual(await gen("ideogram"), { job: "g1" });
+  assert.strictEqual(calls[0].url, "https://api.ideogram.ai/v2/image/generate/ideogram-4-6");
+  assert.deepStrictEqual([calls[0].opt.headers["Api-Key"], sent().size, sent().seed, sent().async], ["k-i", "832x1248", 6, true]);
+  route = (u) => u.includes("/generations/") ? reply(200, { status: "completed", data: [{ url: "https://ideogram.ai/api/images/ephemeral/a.png?sig=1" }] })
+    : reply(200, new Uint8Array([9]), { "content-type": "image/png" });
+  r = await E.run({ command: "get_image", engine: "ideogram", job: "g1", settings: keys });
+  assert.ok(r.images[0].startsWith("data:image/png;base64,"));
+  route = () => reply(200, { status: "completed", data: [{ url: "https://elsewhere.test/a.png" }] });
+  await assert.rejects(E.run({ command: "get_image", engine: "ideogram", job: "g1", settings: keys }), /outside ideogram\.ai/);
+
+  calls = []; route = () => reply(200, { data: [{ b64_json: "UklGRx", media_type: "image/webp" }] }, { "content-type": "application/json" });
+  r = await gen("openrouter", {}, { ...keys, openrouterModel: "bytedance-seed/seedream-5-5" });
+  assert.deepStrictEqual(r.images, ["data:image/webp;base64,UklGRx"]);
+  assert.deepStrictEqual([sent().model, sent().aspect_ratio], ["bytedance-seed/seedream-5-5", "2:3"]);
+  calls = []; route = (u, o) => JSON.parse(o.body).stream ? reply(400, { error: { message: "streaming is not supported" } })
+    : reply(200, { data: [{ b64_json: "/9j/DD" }] }, { "content-type": "application/json" });
+  r = await gen("openrouter");
+  assert.strictEqual(calls.length, 2);
+  route = () => reply(200, { data: [{ id: "a/b" }] });
+  assert.deepStrictEqual((await E.run({ command: "list_models", engine: "openrouter", settings: {} })).models, [{ name: "a/b" }]);
+  assert.strictEqual((await E.run({ command: "list_models", engine: "openai", settings: {} })).models[0].name, "gpt-image-2.6-flare");
+
   console.log("engine adapter tests passed");
 })().catch((e) => { console.error(e); process.exit(1); });

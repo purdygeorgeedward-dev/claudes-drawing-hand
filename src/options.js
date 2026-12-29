@@ -1,7 +1,11 @@
 // const DEFAULTS = { enabled: true, generator: "claude-perchance", resolution: "512x512", negative: "blurry, low quality, text", hideTag: true, count: "1", debug: false };
 // v0.4.0: engine settings
 const DEFAULTS = { enabled: true, generator: "claude-perchance", resolution: "512x512", negative: "blurry, low quality, text", hideTag: true, count: "1", debug: false,
-  engine: "perchance", pollinationsModel: "", pollinationsKey: "", hordeKey: "", hordeModels: "", fallback: true };
+  engine: "perchance", pollinationsModel: "", pollinationsKey: "", hordeKey: "", hordeModels: "", fallback: true,
+  // v0.6.0: paid services
+  openaiModel: "", geminiModel: "", grokModel: "", fluxModel: "", ideogramModel: "", openrouterModel: "", confirmPaid: true };
+// v0.6.0: paid services' API keys are kept in this browser's local storage, not the synced settings.
+const KEYS = ["openaiKey", "geminiKey", "grokKey", "fluxKey", "ideogramKey", "openrouterKey"];
 const $ = (id) => document.getElementById(id);
 chrome.storage.sync.get(DEFAULTS, (s) => {
   for (const k in DEFAULTS) {
@@ -9,11 +13,15 @@ chrome.storage.sync.get(DEFAULTS, (s) => {
     else $(k).value = s[k];
   }
 });
+chrome.storage.local.get(KEYS, (s) => { for (const k of KEYS) $(k).value = s[k] || ""; });
 $("save").onclick = () => {
   const s = {};
   for (const k in DEFAULTS) s[k] = typeof DEFAULTS[k] === "boolean" ? $(k).checked : $(k).value.trim();
   s.generator = s.generator.replace(/^https?:\/\/(www\.)?perchance\.org\//, "").replace(/[^\w-]/g, "");
   $("generator").value = s.generator;
+  const keys = {};
+  for (const k of KEYS) keys[k] = $(k).value.trim();
+  chrome.storage.local.set(keys);
   chrome.storage.sync.set(s, () => { $("saved").textContent = "Saved"; setTimeout(() => ($("saved").textContent = ""), 1500); });
 };
 
@@ -22,7 +30,8 @@ $("save").onclick = () => {
 document.querySelectorAll("button.models").forEach((b) => {
   b.onclick = () => {
     const engine = b.dataset.engine, into = $(b.dataset.into);
-    const box = engine === "horde" ? $("hordeModelsList") : $("pollinationsModels");
+    // const box = engine === "horde" ? $("hordeModelsList") : $("pollinationsModels");
+    const box = engine === "horde" ? $("hordeModelsList") : $(engine + "Models"); // v0.6.0
     box.textContent = "Loading…";
     const settings = { pollinationsKey: $("pollinationsKey").value.trim(), hordeKey: $("hordeKey").value.trim() };
     chrome.runtime.sendMessage({ type: "claude-perchance:engine", command: "list_models", engine, settings }, (r) => {

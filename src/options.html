@@ -5,7 +5,7 @@
 <style>
   body { font: 14px system-ui, sans-serif; margin: 16px; min-width: 320px; }
   label { display: block; margin: 12px 0 4px; font-weight: 600; }
-  input[type=text], select { width: 100%; box-sizing: border-box; padding: 6px; }
+  input[type=text], input[type=password], select { width: 100%; box-sizing: border-box; padding: 6px; }
   .row { display: flex; gap: 8px; align-items: center; margin-top: 12px; }
   .row label { margin: 0; font-weight: normal; }
   small { color: #777; }
@@ -21,8 +21,15 @@
     <option value="perchance">Perchance (your generator)</option>
     <option value="pollinations">Pollinations (free, no account)</option>
     <option value="horde">AI Horde (free, volunteer-run, can be slow)</option>
+    <option value="openai">OpenAI GPT Image (paid, your key)</option>
+    <option value="gemini">Google Gemini / Nano Banana (paid, your key)</option>
+    <option value="grok">Grok Imagine (paid, your key)</option>
+    <option value="flux">FLUX (paid, your key)</option>
+    <option value="ideogram">Ideogram (paid, your key)</option>
+    <option value="openrouter">OpenRouter, many models (paid, your key)</option>
   </select>
-  <small>A tag's own "engine: horde" (or pollinations, perchance) overrides this.</small>
+  <!-- <small>A tag's own "engine: horde" (or pollinations, perchance) overrides this.</small> -->
+  <small>A tag's own "engine: horde" (or pollinations, openai, gemini, …) overrides this.</small>
   <div class="row"><input id="fallback" type="checkbox"><label for="fallback">If an engine fails, use the default engine, then Perchance</label></div>
   <label for="generator">Perchance generator name</label>
   <input id="generator" type="text" placeholder="claude-perchance">
@@ -57,6 +64,45 @@
   <input id="hordeModels" type="text" placeholder="any model">
   <small>Comma-separated names. Empty = a set of good SDXL models. <button type="button" class="models" data-engine="horde" data-into="hordeModels">Show models</button></small>
   <div id="hordeModelsList" class="modelbox"></div>
+  <h4 style="margin-bottom:0">Paid services</h4>
+  <small>Each needs your own API key and bills that account for every picture. A chat subscription such as ChatGPT Plus does not include one. Keys stay in this browser.</small>
+  <div class="row"><input id="confirmPaid" type="checkbox"><label for="confirmPaid">Wait for a tap before drawing with a paid service</label></div>
+  <label for="openaiKey">OpenAI API key</label>
+  <input id="openaiKey" type="password" autocomplete="off" placeholder="from platform.openai.com">
+  <label for="openaiModel">OpenAI model</label>
+  <input id="openaiModel" type="text" placeholder="gpt-image-2.6-flare">
+  <small><button type="button" class="models" data-engine="openai" data-into="openaiModel">Show models</button></small>
+  <div id="openaiModels" class="modelbox"></div>
+  <label for="geminiKey">Google Gemini API key</label>
+  <input id="geminiKey" type="password" autocomplete="off" placeholder="from aistudio.google.com">
+  <label for="geminiModel">Google Gemini model</label>
+  <input id="geminiModel" type="text" placeholder="gemini-nano-banana-2.1">
+  <small><button type="button" class="models" data-engine="gemini" data-into="geminiModel">Show models</button></small>
+  <div id="geminiModels" class="modelbox"></div>
+  <label for="grokKey">Grok API key</label>
+  <input id="grokKey" type="password" autocomplete="off" placeholder="from the Grok Console">
+  <label for="grokModel">Grok model</label>
+  <input id="grokModel" type="text" placeholder="grok-imagine-image-2.0">
+  <small><button type="button" class="models" data-engine="grok" data-into="grokModel">Show models</button></small>
+  <div id="grokModels" class="modelbox"></div>
+  <label for="fluxKey">FLUX API key</label>
+  <input id="fluxKey" type="password" autocomplete="off" placeholder="from bfl.ai">
+  <label for="fluxModel">FLUX mode</label>
+  <input id="fluxModel" type="text" placeholder="quality (or fast)">
+  <small><button type="button" class="models" data-engine="flux" data-into="fluxModel">Show modes</button></small>
+  <div id="fluxModels" class="modelbox"></div>
+  <label for="ideogramKey">Ideogram API key</label>
+  <input id="ideogramKey" type="password" autocomplete="off" placeholder="from ideogram.ai">
+  <label for="ideogramModel">Ideogram model</label>
+  <input id="ideogramModel" type="text" placeholder="ideogram-4-6">
+  <small><button type="button" class="models" data-engine="ideogram" data-into="ideogramModel">Show models</button></small>
+  <div id="ideogramModels" class="modelbox"></div>
+  <label for="openrouterKey">OpenRouter API key</label>
+  <input id="openrouterKey" type="password" autocomplete="off" placeholder="from openrouter.ai">
+  <label for="openrouterModel">OpenRouter model</label>
+  <input id="openrouterModel" type="text" placeholder="google/gemini-nano-banana-2.1">
+  <small><button type="button" class="models" data-engine="openrouter" data-into="openrouterModel">Show models</button></small>
+  <div id="openrouterModels" class="modelbox"></div>
   <div class="row"><input id="enabled" type="checkbox"><label for="enabled">Render images</label></div>
   <div class="row"><input id="hideTag" type="checkbox"><label for="hideTag">Hide the [[image: …]] tag text</label></div>
   <div class="row"><input id="debug" type="checkbox"><label for="debug">Show debug info on Claude pages</label></div>

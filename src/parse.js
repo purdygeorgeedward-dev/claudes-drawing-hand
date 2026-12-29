@@ -1,5 +1,6 @@
 // Finds [[image: prompt | option | option]] tags in text.
 // v0.4.0 adds engine: perchance | pollinations | horde (the site that draws the image).
+// v0.6.0 adds engine: openai | gemini | grok | flux | ideogram | openrouter (paid, with your own key).
 // v0.5.0 adds strength: <0-1> (how much an edit of a ref: picture may change it).
 // Options (v0.3.4 adds ref: <https url> | blur: <0-1> for a reference image): portrait | landscape | square | WxH (e.g. 512x768) | no: <negative prompt> | seed: <int> | guidance: <1-30> | x4 (or count: 4), 1-8 images
 (function (root) {
@@ -7,7 +8,10 @@
   const SIZES = { square: "512x512", portrait: "512x768", landscape: "768x512" };
   // v0.4.0: engine names and their short forms
   const ENGINES = { perchance: "perchance", pollinations: "pollinations", pollination: "pollinations", polli: "pollinations",
-    horde: "horde", aihorde: "horde", "ai-horde": "horde", stablehorde: "horde" };
+    horde: "horde", aihorde: "horde", "ai-horde": "horde", stablehorde: "horde",
+    // v0.6.0: paid services (the user's own key)
+    openai: "openai", chatgpt: "openai", gptimage: "openai", "gpt-image": "openai", gemini: "gemini", nanobanana: "gemini",
+    grok: "grok", xai: "grok", flux: "flux", bfl: "flux", ideogram: "ideogram", openrouter: "openrouter" };
 
   function parseTag(body, defaults) {
     defaults = defaults || {};

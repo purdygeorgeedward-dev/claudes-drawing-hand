@@ -236,6 +236,7 @@ older generators simply ignore them.
 | **Perchance** (default) | free | free Perchance account for your generator | no | [Perchance guide](docs/engines/perchance.md) |
 | **AI Horde** | free | none (a free key gets you served sooner) | yes | [AI Horde guide](docs/engines/ai-horde.md) |
 | **Pollinations** | free without a key (limited); a key uses your Pollen credit | none, or a key | with a key | [Pollinations guide](docs/engines/pollinations.md) |
+| **OpenAI, Gemini, Grok, FLUX, Ideogram, OpenRouter** | paid per picture | your own API key | OpenAI, Grok, FLUX, OpenRouter | [Paid services](docs/engines/paid.md) |
 
 Pick the default in the extension settings (**Default engine**). A tag can choose its own with `engine: …`.
 If an engine fails, the card falls back to your default engine, then Perchance. The

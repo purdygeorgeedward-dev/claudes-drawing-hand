@@ -4,8 +4,12 @@
   // const DEFAULTS = { enabled: true, generator: "claude-perchance", resolution: "512x512", negative: "blurry, low quality, text", hideTag: true, count: "1", debug: false };
   // v0.4.0: engine settings
   const DEFAULTS = { enabled: true, generator: "claude-perchance", resolution: "512x512", negative: "blurry, low quality, text", hideTag: true, count: "1", debug: false,
-    engine: "perchance", pollinationsModel: "", pollinationsKey: "", hordeKey: "", hordeModels: "", fallback: true };
-  const ENGINE_NAMES = { perchance: "Perchance", pollinations: "Pollinations", horde: "AI Horde" };
+    engine: "perchance", pollinationsModel: "", pollinationsKey: "", hordeKey: "", hordeModels: "", fallback: true,
+    // v0.6.0: paid services (their keys stay in local storage; only the background worker reads them)
+    openaiModel: "", geminiModel: "", grokModel: "", fluxModel: "", ideogramModel: "", openrouterModel: "", confirmPaid: true };
+  // const ENGINE_NAMES = { perchance: "Perchance", pollinations: "Pollinations", horde: "AI Horde" };
+  const PAID = { openai: "OpenAI", gemini: "Gemini", grok: "Grok", flux: "FLUX", ideogram: "Ideogram", openrouter: "OpenRouter" };
+  const ENGINE_NAMES = { perchance: "Perchance", pollinations: "Pollinations", horde: "AI Horde", ...PAID };
   const engineOf = (spec) => spec.engine || settings.engine || "perchance";
   let settings = { ...DEFAULTS };
   const cards = new Map(); // key -> card element (reused so iframes survive re-renders when possible)
@@ -52,7 +56,9 @@
     // const sig = [settings.generator, spec.prompt, spec.resolution, spec.negative, spec.seed, spec.guidance, spec.count, spec.ref, spec.blur].join("|");
     // v0.4.0: other engines get their own entries; Perchance keys stay as they were, so saved images still show
     const engine = engineOf(spec);
-    const sig = [engine === "perchance" ? settings.generator : "engine:" + engine + ":" + (engine === "pollinations" ? settings.pollinationsModel : settings.hordeModels),
+    // const sig = [engine === "perchance" ? settings.generator : "engine:" + engine + ":" + (engine === "pollinations" ? settings.pollinationsModel : settings.hordeModels),
+    const model = engine === "horde" ? settings.hordeModels : settings[engine + "Model"]; // v0.6.0
+    const sig = [engine === "perchance" ? settings.generator : "engine:" + engine + ":" + model,
       spec.prompt, spec.resolution, spec.negative, spec.seed, spec.guidance, spec.count, spec.ref, spec.blur].join("|");
     let h = 2166136261;
     for (let i = 0; i < sig.length; i++) { h ^= sig.charCodeAt(i); h = Math.imul(h, 16777619); }
@@ -60,16 +66,19 @@
   }
   function cacheGet(spec, cb) {
     const k = cacheKey(spec);
-    try { chrome.storage.local.get(k, (r) => cb((r && r[k] && r[k].images) || null)); } catch (e) { cb(null); }
+    // try { chrome.storage.local.get(k, (r) => cb((r && r[k] && r[k].images) || null)); } catch (e) { cb(null); }
+    try { chrome.storage.local.get(k, (r) => cb((r && r[k] && r[k].images) || null, !!(r && r[k] && r[k].partial))); } catch (e) { cb(null); }
   }
-  function cachePut(spec, images) {
+  // function cachePut(spec, images) {
+  function cachePut(spec, images, partial) { // v0.6.0: partial = a paid run that stopped early; keep what was paid for
     const k = cacheKey(spec);
     try {
       chrome.storage.local.get("cp-index", (r) => {
         const index = ((r && r["cp-index"]) || []).filter((x) => x !== k);
         index.push(k);
         const drop = index.length > CACHE_MAX ? index.splice(0, index.length - CACHE_MAX) : [];
-        chrome.storage.local.set({ [k]: { images, t: Date.now() }, "cp-index": index });
+        // chrome.storage.local.set({ [k]: { images, t: Date.now() }, "cp-index": index });
+        chrome.storage.local.set({ [k]: { images, t: Date.now(), partial: !!partial }, "cp-index": index });
         if (drop.length) chrome.storage.local.remove(drop);
       });
     } catch (e) {}
@@ -190,7 +199,9 @@
     redo.textContent = "Re-render";
     redo.title = "Make a new image from the same prompt";
     // redo.onclick = () => { cacheDelete(spec); card.cpImages = []; full.disabled = true; card.cpAt = null; showFrame(card, media, false); };
-    redo.onclick = () => { cacheDelete(spec); card.cpImages = []; full.disabled = true; card.cpAt = null; showEngine(card, media, false); };
+    // redo.onclick = () => { cacheDelete(spec); card.cpImages = []; full.disabled = true; card.cpAt = null; showEngine(card, media, false); };
+    // v0.6.0: tapping Re-render is the go-ahead for this card's own paid service
+    redo.onclick = () => { cacheDelete(spec); card.cpImages = []; full.disabled = true; card.cpAt = null; card.cpPaidOk = engineOf(spec); showEngine(card, media, false); };
     card.cpFullBtn = full;
     bar.append(label, full, redo, copy);
     card.appendChild(bar);
@@ -207,9 +218,11 @@
       media.innerHTML = '<div class="cp-note">Claude&#39;s Drawing Hand: set your Perchance generator name in the extension settings to render images.</div>';
       return card;
     }
-    cacheGet(spec, (images) => {
+    // cacheGet(spec, (images) => {
+    cacheGet(spec, (images, partial) => {
       const want = Math.max(1, spec.count || 1);
-      if (images && images.filter(Boolean).length >= want) {
+      // if (images && images.filter(Boolean).length >= want) {
+      if (images && (images.filter(Boolean).length >= want || (partial && images.length))) {
         card.cpImages = images.slice();
         full.disabled = false;
         full.title = "";
@@ -293,11 +306,16 @@
     media.appendChild(box);
     const say = (t) => { box.textContent = t; };
     card.cpNote(notes.join(" "));
-    if (paused) {
+    // if (paused) {
+    // v0.6.0: a paid service waits for a tap (setting, on by default), also when it is only the fallback
+    const needsTap = !!PAID[engine] && settings.confirmPaid && card.cpPaidOk !== engine;
+    if (paused || needsTap) {
       const btn = document.createElement("button");
       btn.className = "cp-render";
-      btn.textContent = "Render image";
-      btn.onclick = () => showRemote(card, media, false, chain, step, notes);
+      // btn.textContent = "Render image";
+      const many = Math.max(1, spec.count || 1);
+      btn.textContent = needsTap ? `Draw with ${PAID[engine]} (paid${many > 1 ? ", " + many + " images" : ""})` : "Render image";
+      btn.onclick = () => { if (needsTap) card.cpPaidOk = engine; showRemote(card, media, false, chain, step, notes); };
       box.appendChild(btn);
       return;
     }
@@ -305,6 +323,16 @@
     const live = () => card.cpRun === run && card.isConnected;
     const want = Math.max(1, spec.count || 1);
     const NAME = ENGINE_NAMES[engine];
+    let images = []; // v0.6.0: out here, so pictures already paid for survive a later failure
+    const finish = () => {
+      images = images.slice(0, want);
+      card.cpNote(notes.join(" "));
+      card.cpImages = images.slice();
+      card.cpFullBtn.disabled = false;
+      card.cpFullBtn.title = "";
+      cachePut(spec, images, images.length < want);
+      showCached(card, media, images);
+    };
     // Ask, waiting and asking again when the site says "too many requests".
     async function askPatiently(msg) {
       for (let tries = 0; ; tries++) {
@@ -323,7 +351,7 @@
         else if (chain.slice(step + 1).some((e) => e !== "perchance")) throw Object.assign(new Error(NAME + " can't use a reference picture"), { skip: true });
         else notes = notes.concat(NAME + " ignored the reference picture.");
       }
-      let images = [];
+      // let images = [];
       const started = Date.now();
       while (images.length < want && live()) {
         say(`${NAME}: ${want > 1 ? `drawing image ${images.length + 1} of ${want}` : "drawing"}…`);
@@ -338,22 +366,21 @@
             if (c.models && c.models.length) notes = notes.concat("Model: " + c.models.join(", ") + "."); // v0.5.1
             break;
           }
-          say(`${NAME}: ${c.queue ? `place ${c.queue} in line, ` : ""}about ${Math.max(1, Math.round(c.wait || 0))} s…`);
+          // say(`${NAME}: ${c.queue ? `place ${c.queue} in line, ` : ""}about ${Math.max(1, Math.round(c.wait || 0))} s…`);
+          if (c.queue || c.wait) say(`${NAME}: ${c.queue ? `place ${c.queue} in line, ` : ""}about ${Math.max(1, Math.round(c.wait || 0))} s…`);
           await sleep(4000);
         }
       }
       if (!live() || !images.length) return;
-      images = images.slice(0, want);
-      card.cpNote(notes.join(" "));
-      card.cpImages = images.slice();
-      card.cpFullBtn.disabled = false;
-      card.cpFullBtn.title = "";
-      cachePut(spec, images);
-      showCached(card, media, images);
+      finish();
     })().catch((e) => {
       if (!live()) return;
       const m = String(e.message || e);
       const why = m.startsWith(NAME) ? m : NAME + ": couldn't reach the site (" + m + ")";
+      if (PAID[engine] && images.length) { // v0.6.0
+        notes = notes.concat(`${why} (${images.length} of ${want} drawn).`);
+        return finish();
+      }
       if (step + 1 < chain.length) {
         const next = chain[step + 1];
         return showRemote(card, media, false, chain, step + 1,

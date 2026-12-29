@@ -69,3 +69,8 @@ console.log("v0.5.0 tests passed");
 assert.strictEqual(findTags("[[image: a car at night | landscape | engine: AI Horde]]")[0].spec.engine, "horde");
 assert.strictEqual(findTags("[[image: a car at night | landscape | engine: AI Horde]]")[0].spec.prompt, "a car at night");
 console.log("engine name with spaces passed");
+
+// v0.6.0: paid engine names
+for (const [word, id] of [["OpenAI", "openai"], ["ChatGPT", "openai"], ["Nano Banana", "gemini"], ["Grok", "grok"], ["FLUX", "flux"], ["ideogram", "ideogram"], ["Open Router", "openrouter"]])
+  assert.strictEqual(findTags("[[image: a fox | engine: " + word + "]]")[0].spec.engine, id, word);
+console.log("v0.6.0 engine names passed");

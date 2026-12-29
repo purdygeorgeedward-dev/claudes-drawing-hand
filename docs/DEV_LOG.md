@@ -132,3 +132,11 @@ service, starting with AI Horde. Both APIs were re-checked against their docs be
 keyed use to gen.pollinations.ai and its keyless tier is now tightly limited, so the adapter uses each address for
 what it still does. Perchance stays the default and the last stop of every fallback chain, because it is drawn in a
 frame on the chat page rather than through an API, and it ignores reference pictures.
+
+## Paid services (v0.6.0, Dec 29, 2026)
+
+George asked for paid services under the user's control (he had good value from the GenImage app), for passing image
+requests to other LLMs, and then for the best and most popular ways to make images as options. Added OpenAI, Gemini,
+Grok, FLUX, Ideogram and OpenRouter, all through their official APIs with the user's own key. Services whose only
+route is driving a web page against their terms were left out. Paid cards wait for a tap so that a tag cannot spend
+money unasked. Nothing was run with a real key. Details: [engines/paid.md](engines/paid.md).
