@@ -1,0 +1,6 @@
+/* On top of install/install.css, which the web installer also uses. */
+h2 { font-size: 17px; margin: 24px 0 10px; }
+a.btn { color: var(--ink); }
+.card > :last-child { margin-bottom: 0; }
+.ok { background: var(--code); border-radius: 10px; padding: 11px 13px; }
+.btn[disabled] { opacity: .6; }

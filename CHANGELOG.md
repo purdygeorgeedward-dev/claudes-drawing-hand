@@ -2,6 +2,17 @@
 
 Dated notes of every push (Mountain Time).
 
+## 2027-01-01 — Drawing Hand Setup 1.0 (Android app)
+
+- Pushed Fri Jan 1, 2027 (Mountain Time) to branch `claude/project-thread-v450an`, at George's request: an app that
+  sets the extension up, not a standalone product. `packages/drawing-hand-setup.apk`, source in `android/`.
+- Finds Quetta, Firefox Nightly, Titanium and Iceraven on the phone, saves the newest .zip or .xpi to Downloads, opens
+  the browser for each step, and copies text. The taps inside the browser are still the person's.
+- Steps are shared with the web installer through `install/guides.js`.
+- Web installer: the Titanium step now says to remove an older copy first. Titanium's own code signs each file with a
+  new key, so a second install sits beside the first.
+- The extension itself is unchanged (v0.6.0).
+
 ## 2026-12-29 — v0.6.0 published
 
 - Pushed Tue Dec 29, 2026, ~6:05 AM MT, to `main`, at George's request ("Build and post the updated options.").

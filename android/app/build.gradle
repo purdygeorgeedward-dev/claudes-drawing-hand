@@ -1,0 +1,50 @@
+plugins { id 'com.android.application' }
+
+// The signing key is not in the repo. Point DRAWING_HAND_KEYS at a folder holding setup-app.jks and setup-app.properties
+// (storePassword, keyAlias, keyPassword). Without it the build uses this machine's debug key, and the result can't
+// update an app signed with the real key.
+def keys = System.getenv('DRAWING_HAND_KEYS')
+def repo = rootProject.file('..')
+
+// The browser steps, screenshots, Claude instructions and a spare copy of the extension come straight from the repo.
+def webAssets = tasks.register('webAssets', Sync) {
+    into layout.buildDirectory.dir('webAssets')
+    from 'src/main/web'
+    from(repo) {
+        include 'install/guides.js', 'install/install.css', 'CLAUDE_INSTRUCTIONS.md', 'icons/icon128.png'
+        include 'docs/screenshots/12-*', 'docs/screenshots/13-*', 'docs/screenshots/14-*'
+        include 'packages/claude-drawing-hand.zip'
+    }
+    includeEmptyDirs = false
+}
+
+android {
+    namespace 'io.github.purdygeorgeedward_dev.drawinghandsetup'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'io.github.purdygeorgeedward_dev.drawinghandsetup'
+        minSdk 29
+        targetSdk 36
+        versionCode 1
+        versionName '1.0'
+    }
+    signingConfigs {
+        if (keys) {
+            def p = new Properties()
+            file("$keys/setup-app.properties").withInputStream { p.load(it) }
+            real {
+                storeFile file("$keys/setup-app.jks")
+                storePassword p.storePassword
+                keyAlias p.keyAlias
+                keyPassword p.keyPassword
+            }
+        }
+    }
+    buildTypes {
+        release { signingConfig keys ? signingConfigs.real : signingConfigs.debug }
+    }
+    sourceSets.main.assets.srcDir(layout.buildDirectory.dir('webAssets'))
+    compileOptions { sourceCompatibility 11; targetCompatibility 11 }
+}
+
+tasks.named('preBuild') { dependsOn webAssets }

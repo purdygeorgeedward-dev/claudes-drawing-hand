@@ -69,6 +69,10 @@ Galleries for each engine, drawn from the same prompts so you can compare them:
 **On your phone, open the [installer page](https://purdygeorgeedward-dev.github.io/claudes-drawing-hand/).** It works out which
 file your browser needs and walks you through setup one step at a time. The written steps are below.
 
+**Prefer an app?** [Drawing Hand Setup](https://github.com/purdygeorgeedward-dev/claudes-drawing-hand/raw/main/packages/drawing-hand-setup.apk)
+(Android 10 or newer) finds your browser, saves the right file to Downloads and opens the browser for each step. You still
+do the taps inside the browser. It is only the setup helper; the extension itself runs in your browser. [More about it](android/README.md).
+
 The extension comes set to the public generator **claude-perchance**, so you can try it without making your own.
 
 1. Download the file for your browser:
@@ -252,10 +256,11 @@ engine interface for developers.
 - **Nothing happens**: reload the claude.ai tab after installing or changing settings.
 
 ## Development
-`node test/parse.test.js`, `node test/engines.test.js` and `node test/install.test.js` run the tests. `./build.sh` makes the .zip and .xpi in `dist/`
+`node test/parse.test.js`, `node test/engines.test.js`, `node test/install.test.js` and `node test/setup-app.test.js` run the tests. `./build.sh` makes the .zip and .xpi in `dist/`
 (the .crx needs a signing key: `npx crx3 -p key.pem -o dist/claude-drawing-hand.crx dist/ext`).
 
 Files: `src/content.js` (finds tags on claude.ai), `src/engines.js` (one adapter per engine, v0.5.0), `src/background.js` (runs the adapters), `src/render.html/js` (extension page that hosts the
 Perchance frame so claude.ai's security policy can't block it), `rules.json` (lets Perchance load in a frame),
 `perchance/` (code for your generator).
 The installer page is `index.html` and `install/` (steps per browser are in `install/guides.js`), served by GitHub Pages from `main`.
+The Android setup app is in `android/` and uses the same `install/guides.js`.
