@@ -20,7 +20,7 @@ for (const [id, ext] of Object.entries(wants)) {
   const { steps } = GUIDES[id];
   assert(steps[0].link.url.endsWith(`/main/packages/claude-drawing-hand.${ext}`), id);
   for (const s of steps) {
-    assert(['phone', 'code'].includes(s.source), `${id}: ${s.title} has no source`);
+    assert(['phone', 'emulator', 'code'].includes(s.source), `${id}: ${s.title} has no source`);
     if (s.img) assert(fs.existsSync(path.join(root, s.img[0])), s.img[0]);
   }
   assert(steps.at(-1).done);

@@ -143,3 +143,16 @@ money unasked. Nothing was run with a real key. Details: [engines/paid.md](engin
 
 v0.6.0 was published to `main` the same morning (Dec 29, ~6:05 AM MT) with rebuilt .zip and .xpi; the .crx was left
 as it was for lack of its signing key. First real keys and browser use are still to come.
+
+## Setup app (Jan 1, 2027)
+
+George wanted an APK that sets the extension up for people. An Android app can see exactly which browsers are
+installed (the web installer has to ask), save the file itself, and open the right browser. It can't add the extension:
+Chromium browsers don't accept `chrome://` links from other apps, and Titanium only offers to install files that its own
+extension or a store hands it. Two shortcuts turned up in source code: Firefox Nightly and Iceraven open their Settings
+from a link, and Iceraven takes an .xpi straight from another app.
+
+The app was run in an Android 11 emulator with the real Iceraven 2.55.0 and Firefox Nightly 164. That corrected two
+guesses. Iceraven does accept the unsigned extension once `xpinstall.signatures.required` is `false`, although we had
+written that it would probably refuse. And the app's first build showed an empty page on an old WebView, which lacks
+`replaceChildren`. Quetta and Titanium were not tried there, so those paths still need a real phone.
