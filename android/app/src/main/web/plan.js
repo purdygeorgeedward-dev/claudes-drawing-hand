@@ -10,13 +10,13 @@
     iceraven: 'https://github.com/fork-maintainers/iceraven-browser/releases/latest',
   };
 
-  // Iceraven takes the file straight from this app, so the long way round is only needed if that fails.
-  const direct = {
+  // Iceraven takes the file straight from this app, so it can skip the hidden menu and the file picker.
+  const sendToIceraven = {
     title: 'Send the file to Iceraven',
-    html: '<p>Tap the button. Iceraven opens and should ask to add <b>Claude\'s Drawing Hand</b>. Tap <b>Add</b>, then come back here.</p>' +
-      '<p class="note">Iceraven may refuse the file because Mozilla hasn\'t signed it. If it does, or nothing happens, there is another way to try.</p>',
+    html: '<p>Tap the button. Iceraven opens and asks to add <b>Claude\'s Drawing Hand</b>. Tap <b>Add</b>, then come back here.</p>' +
+      '<p class="soft">Does it say the extension “has not been verified”? Go back one step here and check that the setting says <b>false</b>.</p>',
     handOff: true,
-    source: 'code',
+    source: 'emulator',
   };
 
   function plan(id) {
@@ -30,8 +30,8 @@
       return { ...s, html: s.app.html || s.html, open: s.app.open };
     });
     if (id === 'iceraven') {
-      const toClaude = steps.findIndex((s) => s.open === 'claude');
-      steps.splice(1, 0, { ...direct, skipTo: toClaude + 2 }); // +1 for this step, +1 because steps count from 1
+      const from = steps.findIndex((s) => s.open === 'settings');
+      steps.splice(from, steps.findIndex((s) => s.open === 'claude') - from, sendToIceraven);
     }
     return { name: guide.name, steps };
   }

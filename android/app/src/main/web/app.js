@@ -9,6 +9,11 @@
     node.append(...kids);
     return node;
   }
+  // Not replaceChildren: phones with a WebView from before late 2020 don't have it.
+  function refill(node, ...kids) {
+    node.textContent = '';
+    node.append(...kids);
+  }
   const html = (s) => el('div', { innerHTML: s });
   const button = (label, onclick, main) => el('button', { type: 'button', className: 'btn' + (main ? ' main' : ''), onclick }, label);
   const note = (text) => el('p', { className: 'note', textContent: text });
@@ -25,7 +30,7 @@
 
   function show(title, ...kids) {
     const h1 = el('h1', { textContent: title, tabIndex: -1 });
-    app.replaceChildren(h1, ...kids);
+    refill(app, h1, ...kids);
     scrollTo(0, 0);
     h1.focus({ preventScroll: true });
   }
@@ -36,7 +41,7 @@
     const missing = order.filter((id) => !found[id]);
     const choices = have.map((id) => {
       const btn = button(plan(id).name, () => go(id, 1), have.length === 1);
-      btn.append(el('small', { textContent: id === 'iceraven' ? 'May refuse the extension' : 'Version ' + found[id] }));
+      btn.append(el('small', { textContent: 'Version ' + found[id] }));
       if (have.length === 1) btn.firstElementChild.style.color = 'inherit';
       return btn;
     });
@@ -58,7 +63,7 @@
       const btn = button(state === 'busy' ? 'Saving…' : s ? 'Save it again' : 'Save to Downloads',
         () => { fill('busy'); Phone.save(ext); }, !s);
       btn.disabled = state === 'busy';
-      box.replaceChildren(btn);
+      refill(box, btn);
       if (state === 'failed') box.prepend(note('The file could not be saved. Check that your phone has free space, then try again.'));
       else if (s && state !== 'busy') {
         box.prepend(el('p', { className: 'ok' }, 'Saved as ', el('b', { textContent: s.name }), ` (version ${s.version}) in Downloads.` +
@@ -119,8 +124,7 @@
     if (s.source === 'code') card.append(html('<p class="soft">These button names come from the browser\'s source code. Your version may word them a little differently.</p>'));
 
     const nav = el('div', { className: 'nav' }, button('Back', () => (n > 1 ? go(id, n - 1) : go())));
-    if (s.skipTo) nav.append(button('It was added', () => go(id, s.skipTo)), button('It didn\'t work', () => go(id, n + 1)));
-    else nav.append(s.done ? button('Finish', () => go('done', 1)) : button('Next', () => go(id, n + 1)));
+    nav.append(s.done ? button('Finish', () => go('done', 1)) : button('Next', () => go(id, n + 1)));
     show(s.title, card, nav);
     const bar = el('div', { className: 'bar' }, el('i'));
     bar.firstChild.style.width = (100 * n / steps.length) + '%';

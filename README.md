@@ -172,7 +172,8 @@ Tap the file for your browser to download it:
 | **HuBrowser Lite** | Yes (.zip or .crx) | Extensions page → load from file |
 | **Microsoft Edge Canary** | Yes (.crx only) | Settings → About Microsoft Edge → tap the version number 7 times → back to Settings → Developer options → "Extension install by crx" → pick `claude-drawing-hand.crx` |
 | **Firefox Nightly** | Yes (.xpi, unsigned is allowed) | Settings → About Firefox Nightly → tap the logo 5 times ("Debug menu enabled") → back to Settings → "Install extension from file" → pick `claude-drawing-hand.xpi` |
-| **Iceraven**, **Fennec (F-Droid)** | Probably, same steps as Nightly (unverified) | Same as Firefox Nightly. If it refuses an unsigned file, set `xpinstall.signatures.required` to `false` in `about:config` |
+| **Iceraven** | Yes (.xpi; checked with 2.55.0 in an Android emulator) | Set `xpinstall.signatures.required` to `false` in `about:config` first, then the same steps as Firefox Nightly. The [setup app](android/README.md) can send it the file directly |
+| **Fennec (F-Droid)** | Probably, same steps as Nightly (unverified) | Same as Firefox Nightly. If it refuses an unsigned file, set `xpinstall.signatures.required` to `false` in `about:config` |
 | **Firefox (release/Beta)** | Only once the add-on is signed by Mozilla | Same menu as Nightly, but unsigned files are rejected |
 | **Microsoft Edge (stable)** | No, Edge Add-ons store only | Needs a store listing |
 | **Yandex, Vivaldi** | Chrome Web Store only | Needs a store listing |

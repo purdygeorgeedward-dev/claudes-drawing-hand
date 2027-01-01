@@ -54,11 +54,7 @@
 
   const go = (id, n) => { location.hash = id ? `${id}-${n}` : ''; };
 
-  function choice(id, note) {
-    const btn = button(GUIDES[id].name, () => go(id, 1));
-    if (note) btn.append(el('small', { textContent: note }));
-    return btn;
-  }
+  const choice = (id) => button(GUIDES[id].name, () => go(id, 1));
 
   function home() {
     if (found.family === 'ios') {
@@ -75,7 +71,7 @@
 
   function chooser() {
     const chromium = [choice('quetta'), choice('titanium')];
-    const firefox = [choice('nightly'), choice('iceraven', 'May refuse the file')];
+    const firefox = [choice('nightly'), choice('iceraven')];
     const other = button('Something else', () => go('other', 1));
     const intro = {
       firefox: 'You\'re in a Firefox-type browser. Tap its name and I\'ll pick the right file.',
@@ -101,7 +97,6 @@
     const s = guide.steps[n - 1];
     const total = guide.steps.length;
     const card = el('div', { className: 'card' });
-    if (n === 1 && guide.warn) card.append(el('p', { className: 'note', textContent: guide.warn }));
     card.append(html(s.html));
     if (s.link) card.append(el('a', { className: 'btn main', href: s.link.url, textContent: s.link.label }));
     if (s.copyLink) card.append(html('<p class="soft">Or copy the link:</p>'), copyBox(s.copyLink));

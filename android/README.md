@@ -16,8 +16,9 @@ these browsers ask before adding a file that isn't from their store.
 | Firefox Nightly | `org.mozilla.fenix` | .xpi | the browser, and its Settings (`fenix-nightly://settings`) |
 | Iceraven | `io.github.forkmaintainers.iceraven` | .xpi | the browser, its Settings (`iceraven://settings`), and the .xpi itself |
 
-The package names come from Google Play (Quetta, Nightly) and each project's build files. The links and the .xpi
-hand-off come from the browsers' own source code.
+The package names come from Google Play (Quetta, Nightly) and each project's build files. Checked in an Android 11
+emulator: both links, the .xpi hand-off, and the whole install in Iceraven 2.55.0 and Firefox Nightly 164. Quetta and
+Titanium still need a try on a phone.
 
 ## Where things are
 

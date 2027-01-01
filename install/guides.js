@@ -1,6 +1,7 @@
 // What the install page shows for each browser. Button names must be exact.
 // `source` says how a step's wording was checked:
-//   phone = seen on George's Android phone; code = read in the browser's own source code, not yet tried on a phone.
+//   phone = seen on George's Android phone; emulator = seen in the real browser in an
+//   Android emulator (Firefox Nightly 164, Iceraven 2.55.0); code = read in the browser's own source code, not yet tried.
 // `app` is only for the Android setup app (android/), which reads this same file: where its "Open" button goes, and
 // `html` where the app can skip some of the taps. The web page ignores it.
 (function (root) {
@@ -48,7 +49,7 @@
       copy2: 'xpinstall.signatures.required',
       last: '<p>Tap the result, then <b>Toggle</b>, so that it says <b>false</b>.</p>' +
         '<p class="note">This lets any unsigned extension file be installed. You can switch it back later, but the browser may then turn this extension off.</p>',
-      source: 'code',
+      source: 'emulator',
     },
     {
       app: {
@@ -57,7 +58,7 @@
       },
       title: 'Turn on the hidden menu',
       html: `<p>Open the browser's menu ⋮ → <b>Settings</b> → <b>${about}</b>.</p><p>Tap the logo 5 times, until it says <b>Debug menu enabled</b>.</p>`,
-      source: 'code',
+      source: 'emulator',
     },
     {
       app: { open: 'browser' },
@@ -65,7 +66,7 @@
       html: '<p>Go back once to <b>Settings</b> and tap <b>Install extension from file</b>.</p><p>Pick <b>claude-drawing-hand.xpi</b>, then tap <b>Add</b>.</p>' +
         `<p class="soft">Is the file greyed out? <a href="${ZIP}">Download the .zip</a> and pick that instead. It is the same extension.</p>` +
         '<p class="soft">Does it say the extension “has not been verified”? Go back to the <b>Allow unsigned extensions</b> step and check the setting says <b>false</b>.</p>',
-      source: 'code',
+      source: 'emulator',
     },
   ];
 
@@ -123,7 +124,6 @@
     },
     iceraven: {
       name: 'Iceraven',
-      warn: 'Iceraven may refuse this file even with the setting changed, because it is built on the regular Firefox engine. If it does, use Firefox Nightly instead.',
       steps: [download('claude-drawing-hand.xpi', XPI), ...firefoxFile('About Iceraven'), ...claudeSteps],
     },
   };

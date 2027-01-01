@@ -16,9 +16,8 @@ for (const id of order) {
   for (const s of steps.slice(1)) assert(s.handOff || ['browser', 'settings', 'claude'].includes(s.open), `${id}: ${s.title}`);
   assert(steps.at(-1).done);
 }
-// "It was added" on the Iceraven step lands on the first claude.ai step.
-const ice = plan('iceraven').steps;
-assert.strictEqual(ice[ice[1].skipTo - 1].title, 'Teach Claude to draw');
+// Iceraven: save, allow unsigned files, send the file, then the two claude.ai steps.
+assert.deepStrictEqual(plan('iceraven').steps.map((s) => s.save || s.open || 'send'), ['xpi', 'browser', 'send', 'claude', 'claude']);
 
 // The app can only see browsers that the manifest lists.
 const java = fs.readFileSync(path.join(main, 'java/io/github/purdygeorgeedward_dev/drawinghandsetup/Browsers.java'), 'utf8');
